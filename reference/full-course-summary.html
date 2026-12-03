@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>机器学习 11 天全课程总结 · 机器学习复习</title>
+  <link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+<div class="sitebar"><nav aria-label="课程导航">
+  <a class="course-brand" href="../index.html">机器学习复习</a>
+  <a href="../index.html#schedule">课程目录</a>
+  <a href="quick-review.html">考前速查</a>
+</nav></div>
+<main class="lesson">
+  <header><h1>机器学习 11 天全课程总结</h1><p class="lede">按课程顺序串起 15 节课：先看每种方法解决什么，再用公式、例子和 8 道自测找出需要重看的地方。</p>
+  <nav class="lesson-nav" aria-label="本页目录"><a href="#foundations">基础</a><a href="#supervised">监督学习</a><a href="#unsupervised">无监督方法</a><a href="#applications">实际应用</a><a href="#recap">公式速查</a><a href="#next">复习顺序</a><a href="#self-check">自测</a></nav></header>
+<section id="foundations"><h2>一、基础：先定义问题，再表示数据</h2>
+<article class="concept"><h3>1. <a href="../lessons/0001-learning-task-types.html">机器学习任务类型</a></h3><p><strong>样本</strong>是一条记录，<strong>特征</strong>是用来判断的输入，<strong>标签</strong>是已知的正确结果。例如用房屋面积、房间数预测售价，两个输入是特征，真实售价是标签。辨别任务看目标，不看输出是不是数字：预测温度属于回归；估计下雨概率仍是分类；不给类别标签、只按相似度分组是聚类。</p>
+<p>用 T/E/P 说清一个学习任务：T 是做什么（识别垃圾邮件），E 是从什么学（有标签的历史邮件），P 是怎样评价（例如召回率）。若每个样本一行、每个特征一列，m 个样本和 n 个特征组成 m×n 的矩阵 X，标签组成 m×1 的向量 y。</p></article>
+<article class="concept"><h3>2. <a href="../lessons/0002-matrix-operations.html">矩阵运算</a></h3><p>矩阵加减要同形状；数乘是每个元素乘同一个数；转置交换行与列。矩阵乘法按「左边一行乘右边一列」做内积：(m×n)(n×p) 得 m×p，一般不能换顺序。例：(1,2,3) 与 (4,5,6) 的内积是 1×4+2×5+3×6=32。线性模型正是把各特征乘对应权重再求和。</p></article>
+</section>
+<section id="supervised"><h2>二、监督学习：回归和分类怎样预测</h2>
+<article class="concept"><h3>3. <a href="../lessons/0003-simple-linear-regression.html">单变量线性回归</a></h3><p>直线模型 ŷ=wx+b：w 是斜率，b 是截距。如 ŷ=2x+1，输入 10 得 21。预测减真实值叫残差。残差平方后不会正负抵消；课程用 J=Σ(ŷ−y)²/(2m)，是均方误差的一半，除以 2 便于求导，不改变最优参数。</p>
+<p><strong>梯度</strong>指出代价上升的方向；梯度下降沿反方向更新 θ ← θ−α∇J。学习率 α 是步长：太小走得慢，太大可能反复跨过最低点甚至发散。</p></article>
+<article class="concept"><h3>4. <a href="../lessons/0004-multiple-linear-regression.html">多元线性回归与特征缩放</a></h3><p>多元回归用 ŷ=wᵀx+b，把多个特征的贡献相加。加 x² 这样的多项式特征能表达弯曲关系；模型仍然对权重是线性的。训练中常把差别很大的数值范围缩到相近尺度，例如用 x′=(x−μ)/σ；均值和标准差只用训练集估计，再用于验证和测试。</p>
+<p>把截距并进 X 的全 1 列，正规方程是 XᵀXθ=Xᵀy。只有 X 满列秩才可写成 θ=(XᵀX)⁻¹Xᵀy；列重复时不要硬求逆，可以使用最小二乘求解器或伪逆。特征缩放能改善梯度下降的条件，却不会消除列之间的线性依赖。</p></article>
+<article class="concept"><h3>5. <a href="../lessons/0005-logistic-regression.html">逻辑回归</a></h3><p>先算分数 z=θᵀx（这里把截距并进 θ），再用 Sigmoid 把 z 映射到 (0,1)：p=1/(1+e<sup>−z</sup>)。以 0.5 为阈值时，z=0 是分类边界；改变阈值也会改变最终判定。交叉熵 L=−y ln p−(1−y) ln(1−p)，对自信地预测错误惩罚更重；例如 y=1 时损失就是 −ln p。</p></article>
+<article class="concept"><h3>6. <a href="../lessons/0006-regularization.html">正则化与过拟合</a></h3><p>欠拟合是主要规律也没学到，过拟合是训练时把噪声当规律。正则化在拟合代价之外增加一项约束。L2 形式常写作 J<sub>reg</sub>=J+λΣ<sub>j≥1</sub>θ<sub>j</sub>²/(2m)，按课程约定通常不罚截距；L1 惩罚绝对值，常使部分系数变成零。λ 太小可能没压住过拟合，太大可能欠拟合；用验证集比较。</p></article>
+<article class="concept"><h3>7. <a href="../lessons/0007-model-diagnostics.html">模型诊断与学习曲线</a></h3><p>训练集用来拟合，验证集选择配置，测试集留到最后。学习曲线的横轴是训练样本数：每个规模重新训练，再比较训练误差、验证误差与参考基准。训练误差已高且两线接近时先排查高偏差；训练误差低、验证误差明显更高时先排查高方差和分布差异。</p><p><a href="bias-variance.html">专题：高偏差与高方差的成因、表现和处置</a></p></article>
+<article class="concept"><h3>8. <a href="../lessons/0008-classification-metrics.html">分类指标与阈值</a></h3><p>先确定哪类是正类。TP 是命中的正类，FP 是误报，FN 是漏报，TN 是正确排除的负类。准确率看全体，精确率问「报出来的有多少是真的」，召回率问「真的有多少被找出来」。正类很少时，准确率高不代表模型能找出正类。F1 是精确率和召回率的调和平均。</p>
+<p>同一批分数上提高正类阈值，预测正类只能减少，召回率不会升；精确率可能升也可能降，取决于删掉的预测里真阳性和假阳性的比例。漏报成本高时更关注召回率；阈值用验证数据调。</p></article>
+<article class="concept"><h3>9. <a href="../lessons/0009-support-vector-machines.html">支持向量机</a></h3><p>SVM 不只求分界线，还希望两类离分界线有一段<strong>间隔</strong>。二分类分数 f=wᵀx+b；用 ±1 标签时，间隔损失是 max(0,1−yf)。分对但离边界太近也会受罚。硬间隔不允许违例，软间隔用 C 权衡违例和较宽的间隔；C 越大越重视违反间隔的样本，不保证训练分类准确率严格上升。</p>
+<p>核函数用相似度表达非线性边界。高斯核 K(x,z)=exp(−||x−z||²/(2σ²))，距离相同时 σ 小会让相似度降得更快。尺度会影响距离；比较 C 和核宽度时用验证集。多类可用一对其余（每个类各训练一个二分类器）。</p></article>
+</section>
+<section id="unsupervised"><h2>三、无监督方法：利用没有标签的结构</h2>
+<article class="concept"><h3>10. <a href="../lessons/0010-k-means.html">K-means 聚类</a></h3><p>固定簇数 K 后，K-means 反复做两件事：把每个点分给最近的中心；用组内点的均值更新中心。目标 J=Σ||x−所属中心||²/m 每一步不会变大，但不保证全局最优。例：1、2、8、9 若分成两组，中心分别是 1.5、8.5。固定 K 比较多次初始化的结果；选 K 不能只看 J，因为多分组通常会压低 J，还要看用途或肘部。不同特征尺度也会改变分组。</p></article>
+<article class="concept"><h3>11. <a href="../lessons/0011-pca.html">PCA 主成分分析</a></h3><p>PCA 不只是删列，而是换坐标轴。先中心化；若量纲差异很大，再按任务考虑标准化。第一主成分是投影方差最大的单位方向，后面的主成分互相垂直。中心化矩阵的协方差可写作 Σ=XᵀX/m；取特征值最大的 k 个特征向量成列得到 U。单个列向量投影 z=Uᵀ(x−μ)，重建 x≈Uz+μ；若样本按行且 X 已中心化，整批投影 Z=XU。</p>
+<p>保留方差比例是前 k 个特征值之和除以全部特征值之和，也可写成 1−重建残差平方和/中心化数据平方和。方向翻转只改变新坐标符号。若要求至少 95%，选达到要求的最小 k。大方差未必等于最能预测标签。</p></article>
+<article class="concept"><h3>12. <a href="../lessons/0012-anomaly-detection.html">异常检测</a></h3><p>用正常样本估计「常见长什么样」。一维高斯用均值 μ 描述中心、用标准差 σ 描述分散：p(x)=exp(−(x−μ)²/(2σ²))/(σ√(2π))。这是<strong>密度</strong>，不是连续变量恰好等于 x 的概率。若假设各特征条件独立，可把密度相乘；假设不合适时，可考虑更合适的组合特征或联合模型。</p>
+<p>在 p(x)&lt;ε 时报警。调小 ε 更不容易报警，可能减少误报、增加漏报。异常难收集且类型不一时，从正常样本建模很有用；如果已有大量代表性异常标签，可比较监督分类。用有代表性的验证数据选阈值。</p></article>
+</section>
+<section id="applications"><h2>四、应用：推荐、训练效率与 OCR</h2>
+<article class="concept"><h3>13. <a href="../lessons/0013-recommender-systems.html">推荐系统</a></h3><p>用户×物品的评分表经常有空格，空格表示未知，不是零分。协同过滤从共同评分中学习偏好：给用户和物品各学一个低维向量，预测 ŷ<sub>ui</sub>=p<sub>u</sub>ᵀq<sub>i</sub>。只对已评分位置计算拟合误差，再约束两组向量，之后让学到的向量预测空格。<strong>矩阵分解</strong>就是用两张较小的矩阵近似原评分表；没历史评分的新用户或物品是冷启动问题。</p></article>
+<article class="concept"><h3>14. <a href="../lessons/0014-large-scale-learning.html">大规模机器学习</a></h3><p>一次更新可以用全体、单条或一小批样本。全批量梯度稳定、单次计算大；随机梯度下降（SGD）用一条样本，波动较大；小批量取批内平均梯度，便于并行且比单样本稳定。若按组并行计算一个全量梯度，各组要使用同一组旧参数，按样本数加权汇总。</p>
+<p><strong>Epoch</strong> 是完整遍历一次训练数据，<strong>batch</strong> 是一次计算的一组样本，<strong>iteration</strong> 在这个例子里是一次参数更新。1000 个样本每批 100 个，每轮更新 10 次，5 轮更新 50 次。试着分别数样本和更新，不要把两个数量混为一谈。</p></article>
+<article class="concept"><h3>15. <a href="../lessons/0015-photo-ocr.html">图像文字识别</a></h3><p>OCR 是从图像输出文字。经典流水线是找文本区域 → 切出单个字符 → 识别字符。上游漏了文字，下游分类器再好也无法恢复。滑窗题先找每个方向有几个合法起点，再相乘；端到端准确率按完整输出是否正确计数。</p>
+<p><strong>上限分析</strong>用人工正确结果替换某个模块，保持其它条件可比，重算系统指标。若基线 70%，单独给检测、切分、识别完美输出分别得到 82%、74%、73%，检测的潜在提升最大（12 个百分点）。这是示意数据，不是实际改动的保证。课程原题有逐个累积替换的版本，要比较相邻两次的差，而不是把每一次都减去初始值。</p></article>
+</section>
+<section id="recap"><h2>五、知识链与公式速查</h2>
+<p>表示数据 → 让模型预测 → 衡量误差 → 优化参数 → 检查泛化 → 选择合适指标 → 利用无标签数据 → 诊断整个系统。公式记不牢时，先说出它在哪一步、解决什么问题。</p><p><strong>预测与优化：</strong>ŷ=wx+b 或 ŷ=wᵀx+b；J=Σ(ŷ−y)²/(2m)；θ ← θ−α∇J。</p>
+<p><strong>缩放与最小二乘：</strong>x′=(x−μ)/σ；XᵀXθ=Xᵀy（X 满列秩时可用求逆式）。</p>
+<p><strong>分类与正则化：</strong>p=1/(1+e<sup>−z</sup>)；L=−y ln p−(1−y) ln(1−p)；L2 惩罚 λΣθ<sub>j</sub>²/(2m)（不含截距）。</p>
+<p><strong>分类指标：</strong>Accuracy=(TP+TN)/N；P=TP/(TP+FP)；R=TP/(TP+FN)；F1=2PR/(P+R)，分母为零时要说明约定。</p>
+<p><strong>SVM：</strong>边界 wᵀx+b=0；间隔损失 max(0,1−yf)。</p>
+<p><strong>K-means：</strong>距离平方 Σ(x<sub>j</sub>−μ<sub>j</sub>)²；中心为本簇样本坐标的平均值。</p>
+<p><strong>PCA：</strong>Σ=XᵀX/m；Z=XU（X 已中心化）；保留率=1−残差平方和/中心化数据平方和。</p>
+<p><strong>异常检测：</strong>高斯密度 exp(−(x−μ)²/(2σ²))/(σ√(2π))；p(x)&lt;ε 时报警。</p>
+<p><strong>推荐与小批量更新：</strong>ŷ<sub>ui</sub>=p<sub>u</sub>ᵀq<sub>i</sub>；θ ← θ−α·批内平均梯度。</p>
+<p><strong>OCR：</strong>端到端准确率=最终完整结果正确的样本数/总样本数。</p>
+</section>
+<section id="next"><h2>六、复习优先级与后续学习</h2>
+<ol><li>先能手算：矩阵乘法和内积、线性回归代价和梯度、逻辑回归预测、正则化与两类拟合问题。</li><li>再能独立诊断：读学习曲线，算精确率和召回率，解释 SVM 间隔，做一轮 K-means，算 PCA 投影，判断异常阈值的变化。</li><li>最后能解释应用流程：推荐系统的已知评分如何影响未知评分，训练中样本数与更新数有什么区别，OCR 的瓶颈怎样验证。</li></ol>
+<p>课程是传统机器学习入门，尚未系统讲反向传播（沿计算图求各层梯度）、神经网络、CNN（通过卷积提取图像特征）、RNN/Transformer（处理序列的架构）和 Momentum/Adam（使用历史梯度信息的优化方法）。强化学习研究智能体如何和环境交互、根据奖励学习策略；DQN、PPO、Actor-Critic 是之后的深度强化学习主题。</p>
+<p>以机器狗为例：线性代数帮助理解观测和动作向量，梯度下降帮助理解策略参数更新，模型诊断帮助分开看训练表现和新场景表现，mini-batch 帮助理解样本收集与优化更新不是一回事。真正做机器狗还要补神经网络、强化学习和机器人运动学。</p></section>
+<section id="self-check"><h2>七、8 道自测题</h2>
+<ol>
+    <li><p>预测一套房屋未来的售价，属于哪种任务？</p><ol type="A"><li>分类</li><li>回归</li><li>聚类</li></ol><details class="solution"><summary>查看答案和理由</summary><div><p>B。目标是连续数值。</p></div></details></li>
+    <li><p>A 是 3×4，B 是 4×2，AB 的形状是什么？</p><ol type="A"><li>3×2</li><li>4×4</li><li>2×3</li></ol><details class="solution"><summary>查看答案和理由</summary><div><p>A。中间维数 4 相同，取外侧的 3 和 2。</p></div></details></li>
+    <li><p>学习率过大可能出现什么？</p><ol type="A"><li>一定更快收敛</li><li>跨过最低点甚至发散</li><li>训练误差必然为零</li></ol><details class="solution"><summary>查看答案和理由</summary><div><p>B。步子太大可能让代价震荡或越来越大。</p></div></details></li>
+    <li><p>逻辑回归的 Sigmoid 主要做什么？</p><ol type="A"><li>把得分映射到 0 和 1 之间</li><li>把数据降维</li><li>计算矩阵转置</li></ol><details class="solution"><summary>查看答案和理由</summary><div><p>A。模型用它表示正类概率。</p></div></details></li>
+    <li><p>训练误差很低、验证误差很高，数据分布相近时优先怀疑什么？</p><ol type="A"><li>欠拟合</li><li>过拟合</li><li>模型完全收敛</li></ol><details class="solution"><summary>查看答案和理由</summary><div><p>B。差距提示模型对训练数据过于敏感。</p></div></details></li>
+    <li><p>要降低漏诊率，通常更关注哪个指标？</p><ol type="A"><li>准确率</li><li>召回率</li><li>训练速度</li></ol><details class="solution"><summary>查看答案和理由</summary><div><p>B。召回率的分母是所有实际正类。</p></div></details></li>
+    <li><p>PCA 降维主要想保留什么？</p><ol type="A"><li>尽可能多的方差</li><li>值全为零的特征</li><li>更多训练样本</li></ol><details class="solution"><summary>查看答案和理由</summary><div><p>A。固定维数时最大化保留方差。</p></div></details></li>
+    <li><p>OCR 某模块理想化后整体准确率提升最多，说明什么？</p><ol type="A"><li>可优先考虑改进该模块</li><li>应删除该模块</li><li>系统一定达到 100%</li></ol><details class="solution"><summary>查看答案和理由</summary><div><p>A。它的潜在收益最大，还要结合成本和实际测试。</p></div></details></li>
+</ol></section>
+
+  <footer><nav aria-label="继续复习"><a href="../index.html#schedule">返回课程目录</a><a href="quick-review.html">考前速查</a><a href="bias-variance.html">高偏差与高方差</a></nav></footer>
+</main>
+</body>
+</html>

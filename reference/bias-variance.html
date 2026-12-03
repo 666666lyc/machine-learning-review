@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>机器学习中的高偏差与高方差 · 机器学习复习</title>
+  <link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+<div class="sitebar"><nav aria-label="课程导航">
+  <a class="course-brand" href="../index.html">机器学习复习</a>
+  <a href="../index.html#schedule">课程目录</a>
+  <a href="quick-review.html">考前速查</a>
+</nav></div>
+<main class="lesson">
+  <header><h1>机器学习中的高偏差与高方差</h1><p class="lede">第 4 天模型诊断补充：用拟合抛物线的例子说明成因、典型误差形态、应对方法和判断流程。</p>
+  <nav class="lesson-nav" aria-label="本页目录"><a href="#causes">成因</a><a href="#symptoms">表现</a><a href="#actions">处置</a><a href="#tradeoff">权衡</a><a href="#workflow">排查流程</a><a href="#self-check">自测</a></nav></header>
+<section id="causes"><h2>一、成因：为什么学不到，或学得太细？</h2>
+
+  <div class="concept"><h3>高偏差：平均预测离真实规律远</h3>
+  <p>想象用一条直线拟合抛物线。换几批训练样本后，直线可能都差不多，但始终学不出弯曲的趋势。这是系统性的错误，也就是偏差大。模型太简单、缺少有用特征、模型假设不合适或正则化太强，都可能导致这种欠拟合。训练轮数太少、学习率不合适等优化问题也可能表现为训练误差高，应先验证是否已充分训练。</p></div>
+  <div class="concept"><h3>高方差：换批样本，模型变得多</h3>
+  <p>用高阶多项式追着每个训练点走，曲线能穿过许多带噪声的点，却可能在点与点之间乱摆。换一批样本，曲线可能跟着噪声一起变。模型太灵活、样本少或不具代表性、无关特征太多、正则化过弱，都容易出现这种过拟合。</p></div>
+</section>
+<section id="symptoms"><h2>二、表现：用两段差距判断</h2>
+
+  <p>训练误差是在模型学过的数据上算的，验证误差是在没用于拟合的数据上算的。用同一个指标和可比的数据，先看训练误差离<strong>合理基准</strong>多远，再看验证误差比训练误差高多少。假设合理基准约为 5%：</p>
+  <ul>
+    <li><strong>25% / 27%</strong>：训练误差比基准高 20 个百分点，训练和验证只差 2 个百分点。优先排查高偏差或训练没到位。</li>
+    <li><strong>2% / 25%</strong>：训练误差低，差距 23 个百分点。训练与验证分布相近时，优先排查高方差。</li>
+    <li><strong>20% / 40%</strong>：训练离基准很远，训练与验证差距也大。两类问题可能同时存在，也要检查分布差异。</li>
+  </ul>
+  <p>5% 只是示意，不是通用标准。两条曲线接近也可能是两者都很好。<a href="../lessons/0007-model-diagnostics.html#concepts">回到模型诊断的交互图</a>：横轴是训练样本数，不是训练轮数。每个样本规模重新训练后，比较两条曲线的右端。</p>
+</section>
+<section id="actions"><h2>三、处置：针对原因挑一个改动</h2>
+
+  <div class="concept"><h3>如果训练数据都没拟合好</h3>
+  <ul>
+    <li>确认训练到位：先看损失是否还在下降、学习率是否不合适。只是尚未收敛时，可以延长训练或调整优化配置；模型已稳定但能力不足时，盲目延长训练没用。</li>
+    <li>补有效信息或换更灵活的模型：例如真实关系是 y=3x²+2x+1，只有 θ₀+θ₁x 怎么调也无法表达二次项；加入 x² 后，才有机会学到这个关系。也可以加入合理的交互特征（例如两列特征的乘积）。</li>
+    <li>如果模型被约束得太紧，可试着减小正则化系数 λ，再比较验证误差。单纯增加更多同类数据，通常不能弥补表达能力不足。</li>
+  </ul></div>
+  <div class="concept"><h3>如果模型只在训练数据上表现好</h3>
+  <ul>
+    <li>增加有代表性的训练样本；图像也可做数据增强，也就是用不改标签的变换扩充样本，例如文字识别可尝试轻微旋转，不能把可能改变字符含义的翻转一概当作增强。</li>
+    <li>减少模型容量，去掉无关特征，或增大正则化系数 λ。例：20 阶多项式容易跟着噪声摆动，可用 L2 惩罚过大的非截距系数，或直接降低阶数。</li>
+    <li>神经网络中可试<strong>早停</strong>（验证没有改善时停止，并保留较好的模型）或 <strong>Dropout</strong>（训练时随机屏蔽部分激活，降低对某一条特征路径的依赖）。</li>
+  </ul></div>
+  <p class="formula">L2 正则化：J<sub>reg</sub> = Σ(预测−真实)²/(2m) + λΣ<sub>j=1…n</sub>θ<sub>j</sub>²/(2m)</p>
+  <p>m 是样本数，n 是被惩罚的系数个数（按课程约定不包括截距），λ 控制约束强度。减小方差可能以增大偏差为代价；通过验证集选 λ，不追求正则化越强越好。</p>
+</section>
+<section id="tradeoff"><h2>四、权衡：平均偏在哪里，结果波动有多大</h2>
+
+  <p>把同一个输入 x 固定，想象反复换一批训练数据再预测。<strong>偏差</strong>是多次预测的平均值与真实规律（给定 x 的平均目标值）之差；<strong>方差</strong>是这些预测在平均值附近的波动。真实目标自身还可能有无法由输入解释的随机波动。</p>
+  <p class="formula">平方损失下的期望预测误差 = 偏差² + 方差 + 不可约噪声</p>
+  <p>从直线到二次曲线，模型更灵活可能先消除系统偏差；继续加到很高阶，模型又可能开始追噪声。这个趋势有助于理解常见问题，但不是所有数据和训练方法都严格此消彼长。</p>
+</section>
+<section id="workflow"><h2>五、实际排查顺序</h2>
+
+  <ol>
+    <li>固定指标和验证集；检查标签质量、训练与验证分布、拆分是否合理。例如白天训练、夜间验证的差距不一定是过拟合。</li>
+    <li>比较训练误差、验证误差和合理基准；同时检查训练是否收敛，再根据主要症状选择改动。</li>
+    <li>一次尽量改一个因素。重新训练，用同一验证集比较；高方差得到缓解时，训练误差略升而验证误差降低也可以是进步。方案选定后，再用独立测试集做最终评估。</li>
+  </ol>
+  <p><strong>记法：</strong>高偏差先找「为什么连训练规律都没学好」；高方差先找「为什么换数据就变差」。</p>
+</section>
+<section id="self-check"><h2>六、三道自测题</h2>
+<ol>
+    <li><p>训练误差 30%，验证误差 33%。如果合理基准远低于这两项，且训练已充分，最可能是什么？</p><ol type="A"><li>高偏差</li><li>高方差</li><li>模型已经最优</li></ol><details class="solution"><summary>查看答案和理由</summary><div><p>A。训练与验证都差，且相互接近。</p></div></details></li>
+    <li><p>训练误差 1%，验证误差 28%，训练与验证分布相近。应优先考虑什么？</p><ol type="A"><li>增加模型复杂度</li><li>增加正则化或有代表性的训练数据</li><li>进一步减弱正则化</li></ol><details class="solution"><summary>查看答案和理由</summary><div><p>B。先减轻模型对这批样本的依赖。</p></div></details></li>
+    <li><p>确认是模型表达能力不足导致的高偏差，通常更合理的是？</p><ol type="A"><li>增加模型复杂度</li><li>增强正则化</li><li>减少有效特征</li></ol><details class="solution"><summary>查看答案和理由</summary><div><p>A。更灵活的模型可以拟合原来表达不了的规律。</p></div></details></li>
+</ol></section>
+
+  <footer><nav aria-label="继续复习"><a href="../index.html#schedule">返回课程目录</a><a href="quick-review.html">考前速查</a><a href="../lessons/0007-model-diagnostics.html">返回模型诊断</a><a href="full-course-summary.html">全课程总结</a></nav></footer>
+</main>
+</body>
+</html>
